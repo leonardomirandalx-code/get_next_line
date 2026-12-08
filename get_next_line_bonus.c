@@ -35,7 +35,7 @@ char	*get_next_line(int fd)
 	if (!keepers[fd].keep_start)
 	{
 		free (keepers[fd].reading_buffer);
-		keepers[fd].reading_buffer = NULL;
+		keepers[fd] = (t_keep_items){0};
 	}
 	return (items.buffer);
 }

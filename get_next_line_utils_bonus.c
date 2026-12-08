@@ -96,7 +96,7 @@ int	resolving_counting(t_keep_items *keepers, t_items *items, int fd)
 		if (!items->buffer)
 		{
 			free (keepers->reading_buffer);
-			keepers->reading_buffer = NULL;
+			*keepers = (t_keep_items){0};
 			return (0);
 		}
 	}
@@ -106,7 +106,7 @@ int	resolving_counting(t_keep_items *keepers, t_items *items, int fd)
 		if (!items->buffer)
 		{
 			free (keepers->reading_buffer);
-			keepers->reading_buffer = NULL;
+			*keepers = (t_keep_items){0};
 			return (0);
 		}
 	}
