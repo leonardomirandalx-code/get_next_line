@@ -1,20 +1,47 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   get_next_line.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: leomiran <leomiran@student.42lisboa.com>   +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/12/08 04:04:38 by leomiran          #+#    #+#             */
+/*   Updated: 2026/12/08 04:04:40 by leomiran         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
 #include "get_next_line.h"
-#include <stdio.h>
 
-int	get_line_size(char *line, int offset)
+char	*get_next_line(int fd)
 {
-	int	i;
+	t_items				items;
+	static t_keep_items	keepers;
 
-	i = 0;
-	while (i < offset && line[i])
+	if (fd < 0 || BUFFER_SIZE <= 0)
+		return (NULL);
+	items = (t_items){0};
+	items.buffer = malloc(1);
+	if (!items.buffer)
+		return (NULL);
+	items.buffer[0] = '\0';
+	if (keepers.keep_start)
 	{
-		if (line[i] == '\n')
-			return (i + 1);
-		i++;
+		keeping_started(&items, &keepers);
+		if (!items.buffer)
+			return (NULL);
 	}
-	return (i);
+	while (!items.flag)
+	{
+		items.buffer = core_reading(&items, &keepers, fd);
+		if (!items.buffer)
+			return (NULL);
+	}
+	keepers.keep_start += get_line_size(&keepers.reading_buffer
+		[keepers.keep_start], keepers.bytes_read - keepers.keep_start);
+	return (items.buffer);
 }
-
+/*
+#include <stdio.h>
 void	ft_putline(char *buffer)
 {
 	size_t	i;
@@ -22,55 +49,6 @@ void	ft_putline(char *buffer)
 	i = 0;
 	while (buffer[i])
 		write(1, &buffer[i++], 1);
-}
-
-char	*ft_strjoin(t_items *items, char *reading_buffer)
-{
-	int	s;
-	int	d;
-	int	i;
-	char	*new_buffer;
-
-	new_buffer = malloc (items->line_size + 1);
-	if (!new_buffer)
-		return (NULL);
-	s = 0;
-	d = 0;
-	i = 0;
-	while (items->buffer[d])
-		new_buffer[i++] = items->buffer[d++];
-	while (s < items->offset && reading_buffer[s] && !items->flag)
-	{
-		if (reading_buffer[s] == '\n' || reading_buffer[s] == '\0')
-			items->flag = 1;
-		new_buffer[i++] = reading_buffer[s++];
-	}
-	new_buffer[i] = '\0';
-	free (items->buffer);
-	return (new_buffer);
-}
-
-char	*get_next_line(int fd)
-{
-	t_items	items;
-	static char	reading_buffer[BUFFER_SIZE];
-
-	items = (t_items){0};
-	items.buffer = malloc(1);
-	if (!items.buffer)
-		return (NULL);
-	items.buffer[0] = '\0';
-	items.offset = 1;
-	items.line_size = 0;
-	while (items.offset > 0 && !items.flag)
-	{
-		items.offset = read(fd, reading_buffer, BUFFER_SIZE);
-		if (items.offset < 0)
-			return (free(items.buffer), NULL);
-		items.line_size += get_line_size(reading_buffer, items.offset);
-		items.buffer = ft_strjoin(&items, reading_buffer);
-	}
-	return (items.buffer);
 }
 
 int	main(void)
@@ -81,12 +59,12 @@ int	main(void)
 	fd = open("out.txt", O_RDONLY);
 	if (fd < 0)
 		write(1, "error\n", 6);
-	buffer = get_next_line(fd);
+	while ((buffer = get_next_line(fd)))
+	{
 		ft_putline(buffer);
-	free (buffer);
-	buffer = get_next_line(fd);
-		ft_putline(buffer);
+		free (buffer);
+	}
 	close (fd);
-	free (buffer);
 	return (0);
 }
+*/
